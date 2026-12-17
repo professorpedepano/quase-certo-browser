@@ -1,1 +1,52 @@
-# quase-certo-browser
+# Quase Certo Browser
+
+Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.1.0**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
+
+## Rodar localmente
+
+Requer Node.js 22.12+ (recomendamos a edição LTS atual), npm e Git. O Electron disponibiliza binários para Windows, Linux e macOS suportados.
+
+~~~sh
+git clone https://github.com/professorpedepano/quase-certo-browser.git
+cd quase-certo-browser
+git switch feat/first-browser
+npm install
+npm run dev
+~~~
+
+O comando `dev` compila e abre o aplicativo; por enquanto não há hot reload.
+
+## O que tem nesta versão
+
+- Páginas HTTP(S) renderizadas com Chromium de verdade.
+- Barra de endereço, pesquisa, voltar, avançar, recarregar e interromper.
+- Múltiplas abas básicas (até 30), lazy loading da view e descarte ao fechar.
+- Página de nova aba com relógio e atalhos fixos.
+- Escolha do buscador na primeira utilização, salva localmente.
+- Interface original, mensagens de carregamento e falha.
+- Atalhos Ctrl/Cmd+T, W, L e R.
+
+## Arquitetura
+
+- `src/main/`: processo principal do Electron; gerencia janela, abas e conteúdo web.
+- `src/main/preload.ts`: ponte IPC de escopo limitado entre a interface e o processo principal.
+- `src/renderer/`: interface local em React, TypeScript e CSS.
+- `src/shared/`: modelos e validação de endereços.
+- `tests/`: testes da interpretação de endereços e das regras de protocolos.
+
+A interface local nunca recebe conteúdo de sites externos. Cada site é aberto em uma `WebContentsView` com sandbox e isolamento de contexto, sem Node.js nem preload. A navegação da barra de endereço é validada no processo principal; permissões de sites e downloads permanecem bloqueados. HTTP não é criptografado. Não desative verificações de certificado.
+
+## Verificar alterações
+
+~~~sh
+npm run typecheck
+npm test
+npm run build
+~~~
+
+Valide também manualmente: abrir um site, pesquisar, abrir e fechar abas, navegar para trás/à frente, redimensionar a janela, criar nova aba, testar um endereço inválido.
+
+## Limitações e próximos passos
+
+Esta versão ainda não possui grupos de abas, modo anônimo, personalização de temas/atalhos/papel de parede, downloads, extensões, gestor de memória ou instaladores. Algumas aplicações web que dependem de permissões, pop-ups especiais ou autenticação podem não funcionar. Não use para senhas importantes, operações bancárias ou outras tarefas sensíveis. O instalador e a licença de código aberto serão definidos posteriormente.
+Veja [ROADMAP.md](ROADMAP.md).
