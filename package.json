@@ -1,6 +1,6 @@
 {
   "name": "quase-certo-browser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Navegador experimental baseado no Chromium.",
   "main": "dist/main/main.js",

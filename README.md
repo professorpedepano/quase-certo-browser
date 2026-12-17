@@ -1,6 +1,6 @@
 # Quase Certo Browser
 
-Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.1.1**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
+Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.1.2**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
 
 ## Rodar localmente
 
@@ -25,6 +25,7 @@ O comando `dev` compila e abre o aplicativo; por enquanto não há hot reload.
 - Favicons de abas quando o site disponibiliza uma imagem raster de mesma origem; ícone genérico de site como fallback.
 - Escolha do buscador na primeira utilização, salva localmente.
 - Interface original, mensagens de carregamento e falha.
+- Ícone temporário triangular dourado para a interface, janela e barra de tarefas; PNG e ICO em `assets/`.
 - Atalhos Ctrl/Cmd+T, W, L e R.
 
 ## Arquitetura

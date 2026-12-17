@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCw, RotateCcw, X, Plus, Search, Globe, Home, SlidersHorizontal, Image, Check, Compass, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCw, RotateCcw, X, Plus, Search, Globe, Home, SlidersHorizontal, Image, Check, TriangleAlert } from "lucide-react";
 import { FaYoutube, FaGithub, FaWikipediaW, FaRedditAlien } from "react-icons/fa6";
 import type { BrowserAPI, BrowserState, BrowserAction, SearchEngine } from "../shared/browser";
 import "./style.css";
+import appIcon from "../../assets/icon.png";
 
 declare global { interface Window { quaseCerto: BrowserAPI } }
 const NAMES: Record<SearchEngine, string> = { google: "Google", duckduckgo: "DuckDuckGo", bing: "Bing" };
@@ -15,7 +16,7 @@ const shortcuts = [
 ];
 
 function Brand({ small = false }: { small?: boolean }) {
-  return <span className={"brand-mark" + (small ? " small" : "")} aria-hidden="true"><Compass strokeWidth={2.1} /></span>;
+  return <span className={"brand-mark" + (small ? " small" : "")} aria-hidden="true"><img src={appIcon} alt="" /></span>;
 }
 
 function App() {
@@ -91,7 +92,7 @@ function App() {
             {state?.tabs.map(t => (
               <div className={"tab" + (t.id === state.activeId ? " active" : "")} key={t.id}>
                 <button type="button" className="tab-select" role="tab" aria-selected={t.id === state.activeId} title={t.title} onClick={() => act({ type: "select-tab", id: t.id })}>
-                  {t.loading ? <span className="spinner" /> : t.favicon ? <img className="favicon" src={t.favicon} alt="" /> : t.url ? <Globe className="tab-icon" /> : <Compass className="tab-icon new-tab-icon" />}
+                  {t.loading ? <span className="spinner" /> : t.favicon ? <img className="favicon" src={t.favicon} alt="" /> : t.url ? <Globe className="tab-icon" /> : <img className="favicon new-tab-icon" src={appIcon} alt="" />}
                   <span className="tab-label">{t.title}</span>
                 </button>
                 <button type="button" className="close-tab" aria-label={"Fechar " + t.title} onClick={() => act({ type: "close-tab", id: t.id })}><X /></button>
@@ -160,7 +161,7 @@ function App() {
                   </div>
                   <h3>Wallpaper</h3>
                   <div className="wallpaper-preview">
-                    {wallpaper && !wallpaperFailed ? <img src={wallpaper} alt="Wallpaper atual" /> : <div className="preview-default"><Compass /></div>}
+                    {wallpaper && !wallpaperFailed ? <img src={wallpaper} alt="Wallpaper atual" /> : <div className="preview-default"><img src={appIcon} alt="" /></div>}
                     <span className="preview-label">{wallpaper && !wallpaperFailed ? "Sua imagem" : "Padrão"}</span>
                   </div>
                   <button type="button" className="panel-action primary-action" disabled={pendingWallpaper} onClick={() => void importWallpaper()}><Image /> {pendingWallpaper ? "Aguarde…" : "Escolher imagem"}</button>

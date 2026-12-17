@@ -1,4 +1,4 @@
-import { BrowserWindow, WebContentsView, type WebContents } from "electron";
+import { app, BrowserWindow, WebContentsView, type WebContents } from "electron";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { addressToUrl, isSearchEngine, isWebUrl } from "../shared/address";
@@ -23,6 +23,7 @@ export class BrowserController {
   constructor(onClosed: () => void) {
     this.window = new BrowserWindow({
       title: "Quase Certo Browser",
+      icon: join(app.getAppPath(), "assets", process.platform === "win32" ? "icon.ico" : "icon.png"),
       width: 1280, height: 800, minWidth: 720, minHeight: 480,
       show: false, backgroundColor: "#141820",
       webPreferences: {

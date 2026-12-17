@@ -18,10 +18,10 @@ button svg { flex-shrink: 0; }
 .browser-chrome { position: relative; z-index: 3; height: 90px; flex: 0 0 90px; background: var(--chrome); border-bottom: 1px solid #314856; }
 .tab-strip { height: 38px; display: flex; align-items: end; gap: 5px; padding: 3px 10px 0; background: #15212a; }
 .app-symbol { display: flex; justify-content: center; align-items: center; flex: 0 0 33px; height: 35px; }
-.brand-mark { display: inline-grid; place-items: center; flex-shrink: 0; width: 62px; height: 62px; border-radius: 19px; background: linear-gradient(145deg,#b3eddb,#53b79e); color: #173a38; box-shadow: 0 5px 25px #061b2580; }
-.brand-mark svg { width: 43px; height: 43px; }
-.brand-mark.small { width: 28px; height: 28px; border-radius: 8px; box-shadow: none; }
-.brand-mark.small svg { width: 21px; height: 21px; }
+.brand-mark { display: inline-grid; place-items: center; flex-shrink: 0; width: 62px; height: 62px; }
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 12px #0b1828a0); }
+.brand-mark.small { width: 28px; height: 28px; }
+.brand-mark.small img { filter: none; }
 .tabs { display: flex; align-items: end; flex: 0 1 auto; min-width: 0; overflow: auto hidden; scrollbar-width: none; gap: 2px; }
 .tab { display: flex; height: 33px; min-width: 105px; max-width: 235px; width: 208px; align-items: center; padding: 0 4px 0 3px; border-radius: 8px 8px 0 0; color: #c5cdd2; background: transparent; border: 1px solid transparent; border-bottom: 0; }
 .tab:not(.active):hover { background: #263640; }
@@ -103,7 +103,7 @@ button svg { flex-shrink: 0; }
 .wallpaper-preview { position: relative; height: 132px; border: 1px solid #567481; border-radius: 10px; overflow: hidden; }
 .wallpaper-preview img { width: 100%; height: 100%; object-fit: cover; }
 .preview-default { display: grid; place-items: center; width: 100%; height: 100%; background: radial-gradient(ellipse at 12% 0%, #224c51, transparent 65%), radial-gradient(ellipse at 88% 94%, #273b57, transparent 80%), #17242e; }
-.preview-default svg { width: 36px; height: 36px; color: var(--accent); }
+.preview-default img { width: 48px; height: 48px; object-fit: contain; }
 .preview-label { position: absolute; bottom: 8px; left: 8px; background: #13212bd9; padding: 4px 8px; border-radius: 5px; font-size: 11px; }
 .panel-action { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #2d414b; border: 1px solid #4a6770; border-radius: 8px; min-height: 42px; margin-top: 12px; font-size: 13px; font-weight: 600; }
 .panel-action svg { width: 18px; height: 18px; }
@@ -120,5 +120,5 @@ button svg { flex-shrink: 0; }
 .error-page .primary { display: flex; align-items: center; gap: 9px; margin-top: 22px; background: var(--accent); color: #18382f; padding: 11px 17px; border-radius: 9px; font-weight: 650; }
 .error-page .primary svg { width: 17px; height: 17px; }
 .error-icon { width: 48px; height: 48px; color: #edbd7f; }
-@media (max-height: 620px) { .home { padding-top: 118px; } .home-brand { margin-bottom: 19px; } .home-brand h1 { font-size: 31px; } .brand-mark { width: 48px; height: 48px; border-radius: 13px; } .brand-mark svg { width: 34px; height: 34px; } .shortcuts { margin-top: 15px; } .clock-card { top: 12px; right: 15px; } }
+@media (max-height: 620px) { .home { padding-top: 118px; } .home-brand { margin-bottom: 19px; } .home-brand h1 { font-size: 31px; } .brand-mark { width: 48px; height: 48px; border-radius: 13px; } .shortcuts { margin-top: 15px; } .clock-card { top: 12px; right: 15px; } }
 @media (max-width: 760px) { .home { padding-left: 21px; padding-right: 21px; } .clock-card { font-size: 11px; min-width: 0; } .clock-time { font-size: 25px; } .shortcut-mark { width: 55px; height: 55px; } .home-button { display: none; } }

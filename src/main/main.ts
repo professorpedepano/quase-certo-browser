@@ -1,9 +1,11 @@
 import { app, BrowserWindow, ipcMain, session, type IpcMainInvokeEvent } from "electron";
 import { BrowserController } from "./browser-window";
 import { getWallpaper, chooseWallpaper, resetWallpaper } from "./wallpaper";
+import { join } from "node:path";
 
 let controller: BrowserController | null = null;
 app.enableSandbox();
+if (process.platform === "win32") app.setAppUserModelId("com.quasecerto.browser");
 
 function createWindow(): void {
   controller = new BrowserController(() => { controller = null; });
@@ -21,6 +23,7 @@ function trusted(event: IpcMainInvokeEvent): BrowserController {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === "darwin") app.dock?.setIcon(join(app.getAppPath(), "assets", "icon.png"));
   const web = session.fromPartition("persist:qc-web");
   // Experimental browser: deny capabilities until permission/download UIs exist.
   web.setPermissionRequestHandler((_content, _permission, callback) => callback(false));
