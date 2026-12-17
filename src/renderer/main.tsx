@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState, type FormEvent } from "react";
+import React, { useEffect, useRef, useState, type FormEvent, type CSSProperties, type DragEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, RotateCw, RotateCcw, X, Plus, Search, Globe, Home, SlidersHorizontal, Image, Check, TriangleAlert } from "lucide-react";
 import { FaYoutube, FaGithub, FaWikipediaW, FaRedditAlien } from "react-icons/fa6";
 import type { BrowserAPI, BrowserState, BrowserAction, SearchEngine } from "../shared/browser";
 import "./style.css";
+import { ThemePicker } from "./ThemePicker";
+import { DEFAULT_THEME_COLOR, accessibleAccent } from "../shared/theme";
 import appIcon from "../../assets/icon.png";
 
 declare global { interface Window { quaseCerto: BrowserAPI } }
@@ -29,12 +31,20 @@ function App() {
   const [wallpaper, setWallpaper] = useState<string | null>(null);
   const [wallpaperFailed, setWallpaperFailed] = useState(false);
   const [customize, setCustomize] = useState(false);
+  const [themePreview, setThemePreview] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<{id: string; position: "before" | "after"} | null>(null);
+  const dragSource = useRef<string | null>(null);
   const [pendingWallpaper, setPendingWallpaper] = useState(false);
   const [appearanceError, setAppearanceError] = useState("");
   const addressRef = useRef<HTMLInputElement>(null);
   const customizeRef = useRef<HTMLButtonElement>(null);
   const tab = state?.tabs.find(t => t.id === state.activeId);
   const home = !tab?.url;
+  const actualColor = state?.themeColor ?? DEFAULT_THEME_COLOR;
+  const themeColor = customize ? themePreview ?? actualColor : actualColor;
+  const { accent, ink } = accessibleAccent(themeColor);
+  const themeStyle = { "--theme-color": themeColor, "--accent": accent, "--accent-ink": ink } as CSSProperties;
 
   useEffect(() => {
     const unsub = window.quaseCerto.onState(setState);
@@ -48,7 +58,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    setAddress(tab?.url ?? ""); setEditing(false); setHomeSearch(""); setCustomize(false);
+    setAddress(tab?.url ?? ""); setEditing(false); setHomeSearch(""); setCustomize(false); setThemePreview(null);
   }, [tab?.id]);
   useEffect(() => { if (!editing) setAddress(tab?.url ?? ""); }, [tab?.url]);
   useEffect(() => { if (!home) setCustomize(false); }, [home]);
@@ -65,7 +75,27 @@ function App() {
   }
   function submitAddress(e: FormEvent) { e.preventDefault(); navigate(address); }
   function submitHome(e: FormEvent) { e.preventDefault(); navigate(homeSearch); }
-  function closeCustomize() { setCustomize(false); customizeRef.current?.focus(); }
+  function closeCustomize() { setCustomize(false); setThemePreview(null); customizeRef.current?.focus(); }
+  function endDrag() { dragSource.current = null; setDraggedId(null); setDropTarget(null); }
+  function dragStart(e: DragEvent<HTMLDivElement>, id: string) {
+    dragSource.current = id; setDraggedId(id);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", id);
+  }
+  function dragOver(e: DragEvent<HTMLDivElement>, id: string) {
+    if (!dragSource.current || dragSource.current === id) { setDropTarget(null); return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = "move";
+    const rect = e.currentTarget.getBoundingClientRect();
+    setDropTarget({ id, position: e.clientX < rect.left + rect.width / 2 ? "before" : "after" });
+  }
+  function dropTab(e: DragEvent<HTMLDivElement>, id: string) {
+    const source = dragSource.current;
+    if (!source || source === id) { endDrag(); return; }
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    act({ type: "move-tab", id: source, targetId: id, position: e.clientX < rect.left + rect.width / 2 ? "before" : "after" });
+    endDrag();
+  }
   async function importWallpaper() {
     setPendingWallpaper(true); setAppearanceError("");
     try {
@@ -84,15 +114,22 @@ function App() {
   const date = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <div className="app">
+    <div className="app" style={themeStyle}>
       <header className="browser-chrome">
         <div className="tab-strip">
           <div className="app-symbol" title="Quase Certo Browser"><Brand small /></div>
           <div className="tabs" role="tablist" aria-label="Abas abertas">
-            {state?.tabs.map(t => (
-              <div className={"tab" + (t.id === state.activeId ? " active" : "")} key={t.id}>
-                <button type="button" className="tab-select" role="tab" aria-selected={t.id === state.activeId} title={t.title} onClick={() => act({ type: "select-tab", id: t.id })}>
-                  {t.loading ? <span className="spinner" /> : t.favicon ? <img className="favicon" src={t.favicon} alt="" /> : t.url ? <Globe className="tab-icon" /> : <img className="favicon new-tab-icon" src={appIcon} alt="" />}
+            {state?.tabs.map((t, index) => (
+              <div className={"tab" + (t.id === state.activeId ? " active" : "") + (t.id === draggedId ? " dragging" : "") + (dropTarget?.id === t.id ? " drop-" + dropTarget.position : "")} key={t.id}
+                draggable onDragStart={e => dragStart(e, t.id)} onDragOver={e => dragOver(e, t.id)} onDrop={e => dropTab(e, t.id)} onDragEnd={endDrag}>
+                <button type="button" className="tab-select" role="tab" aria-selected={t.id === state.activeId} title={t.title} onClick={() => act({ type: "select-tab", id: t.id })} onKeyDown={e => {
+                    if (e.altKey && e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+                      const offset = e.key === "ArrowLeft" ? -1 : 1;
+                      const target = state.tabs[index + offset];
+                      if (target) { e.preventDefault(); act({ type: "move-tab", id: t.id, targetId: target.id, position: offset < 0 ? "before" : "after" }); }
+                    }
+                  }}>
+                  {t.loading ? <span className="spinner" /> : t.favicon ? <img className="favicon" src={t.favicon} alt="" draggable={false} /> : t.url ? <Globe className="tab-icon" /> : <img className="favicon new-tab-icon" src={appIcon} alt="" draggable={false} />}
                   <span className="tab-label">{t.title}</span>
                 </button>
                 <button type="button" className="close-tab" aria-label={"Fechar " + t.title} onClick={() => act({ type: "close-tab", id: t.id })}><X /></button>
@@ -151,7 +188,7 @@ function App() {
                 </section>
               )}
             </div>
-            <button ref={customizeRef} type="button" className="customize-button" onClick={() => { setAppearanceError(""); setCustomize(true); }}><SlidersHorizontal /> Personalizar</button>
+            <button ref={customizeRef} type="button" className="customize-button" onClick={() => { setAppearanceError(""); setThemePreview(null); setCustomize(true); }}><SlidersHorizontal /> Personalizar</button>
             {customize && (
               <div className="customize-overlay" onMouseDown={e => { if (e.target === e.currentTarget) closeCustomize(); }}>
                 <section className="customize-panel" role="dialog" aria-modal="true" aria-labelledby="customize-title" onKeyDown={e => { if (e.key === "Escape") closeCustomize(); }}>
@@ -159,6 +196,8 @@ function App() {
                     <h2 id="customize-title">Personalizar nova guia</h2>
                     <button autoFocus type="button" className="icon-button" aria-label="Fechar personalização" onClick={closeCustomize}><X /></button>
                   </div>
+                  <ThemePicker current={actualColor} onPreview={setThemePreview} onApply={color => act({ type: "choose-color", color })} />
+                  <div className="panel-divider" />
                   <h3>Wallpaper</h3>
                   <div className="wallpaper-preview">
                     {wallpaper && !wallpaperFailed ? <img src={wallpaper} alt="Wallpaper atual" /> : <div className="preview-default"><img src={appIcon} alt="" /></div>}

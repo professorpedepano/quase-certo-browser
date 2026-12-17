@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { addressToUrl, isSearchEngine, isWebUrl } from "../shared/address";
 import type { BrowserState, SearchEngine, TabSnapshot } from "../shared/browser";
-import { readEngine, saveEngine } from "./settings";
+import { readEngine, saveEngine, readThemeColor, saveThemeColor } from "./settings";
+import { normalizeHex } from "../shared/theme";
+import { reorderTabs } from "../shared/tabs";
 import { fetchFavicon } from "./favicon";
 
 const TOOLBAR_HEIGHT = 90;
@@ -17,6 +19,7 @@ export class BrowserController {
   private tabs: Tab[] = [];
   private activeId = "";
   private searchEngine: SearchEngine | null = readEngine();
+  private themeColor = readThemeColor();
   private message: string | null = null;
   private uiReady = false;
 
@@ -25,7 +28,7 @@ export class BrowserController {
       title: "Quase Certo Browser",
       icon: join(app.getAppPath(), "assets", process.platform === "win32" ? "icon.ico" : "icon.png"),
       width: 1280, height: 800, minWidth: 720, minHeight: 480,
-      show: false, backgroundColor: "#141820",
+      show: false, backgroundColor: "#171719",
       webPreferences: {
         preload: join(__dirname, "preload.js"),
         nodeIntegration: false, contextIsolation: true, sandbox: true,
@@ -56,7 +59,7 @@ export class BrowserController {
 
   snapshot(): BrowserState {
     return {
-      activeId: this.activeId, searchEngine: this.searchEngine, message: this.message,
+      activeId: this.activeId, searchEngine: this.searchEngine, themeColor: this.themeColor, message: this.message,
       tabs: this.tabs.map((t): TabSnapshot => {
         const wc = t.view?.webContents;
         const history = wc && !wc.isDestroyed() && !wc.isCrashed() ? wc.navigationHistory : null;
@@ -247,6 +250,20 @@ export class BrowserController {
     this.message = null;
     switch (action.type) {
       case "new-tab": this.addTab(); return;
+      case "move-tab":
+        if (typeof action.id === "string" && typeof action.targetId === "string" &&
+            (action.position === "before" || action.position === "after")) {
+          this.tabs = reorderTabs(this.tabs, action.id, action.targetId, action.position);
+        }
+        break;
+      case "choose-color": {
+        const color = normalizeHex(action.color);
+        if (color) {
+          try { saveThemeColor(color); this.themeColor = color; }
+          catch { this.message = "Não foi possível salvar o tema."; }
+        }
+        break;
+      }
       case "select-tab":
         if (typeof action.id === "string" && this.tabs.some(t => t.id === action.id)) this.activeId = action.id;
         break;

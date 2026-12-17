@@ -16,12 +16,15 @@ export interface BrowserState {
   tabs: TabSnapshot[];
   activeId: string;
   searchEngine: SearchEngine | null;
+  themeColor: string;
   message: string | null;
 }
 
 export type BrowserAction =
   | { type: "navigate"; input: string }
   | { type: "new-tab" }
+  | { type: "move-tab"; id: string; targetId: string; position: "before" | "after" }
+  | { type: "choose-color"; color: string }
   | { type: "select-tab"; id: string }
   | { type: "close-tab"; id: string }
   | { type: "back" | "forward" | "reload" | "stop" }

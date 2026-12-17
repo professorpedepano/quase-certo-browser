@@ -2,17 +2,27 @@ import { app } from "electron";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { isSearchEngine } from "../shared/address";
+import { DEFAULT_THEME_COLOR, normalizeHex } from "../shared/theme";
 import type { SearchEngine } from "../shared/browser";
 
 const settingsPath = () => join(app.getPath("userData"), "settings.json");
-export function readEngine(): SearchEngine | null {
+
+function readSettings(): Record<string, unknown> {
   try {
-    const value = JSON.parse(readFileSync(settingsPath(), "utf8")) as { searchEngine?: unknown };
-    return isSearchEngine(value.searchEngine) ? value.searchEngine : null;
-  } catch { return null; }
+    const value: unknown = JSON.parse(readFileSync(settingsPath(), "utf8"));
+    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  } catch { return {}; }
 }
 
-export function saveEngine(searchEngine: SearchEngine): void {
+function saveSettings(changes: Record<string, unknown>): void {
   mkdirSync(app.getPath("userData"), { recursive: true });
-  writeFileSync(settingsPath(), JSON.stringify({ searchEngine }, null, 2), "utf8");
+  writeFileSync(settingsPath(), JSON.stringify({ ...readSettings(), ...changes }, null, 2), "utf8");
 }
+
+export function readEngine(): SearchEngine | null {
+  const value = readSettings().searchEngine;
+  return isSearchEngine(value) ? value : null;
+}
+export function saveEngine(searchEngine: SearchEngine): void { saveSettings({ searchEngine }); }
+export function readThemeColor(): string { return normalizeHex(readSettings().themeColor) ?? DEFAULT_THEME_COLOR; }
+export function saveThemeColor(themeColor: string): void { saveSettings({ themeColor }); }
