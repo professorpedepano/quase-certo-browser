@@ -1,4 +1,10 @@
-# Quase Certo Browser
+<p align="center">
+  <img src="assets/icon.png" width="92" alt="Ícone do Quase Certo">
+</p>
+
+<h1 align="center">Quase Certo Browser</h1>
+
+<p align="center">Navegador experimental • Chromium • Electron • React • TypeScript</p>
 
 Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.2.0**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
 
@@ -9,10 +15,11 @@ Requer Node.js 22.12+ (recomendamos a edição LTS atual), npm e Git. O Electron
 ~~~sh
 git clone https://github.com/professorpedepano/quase-certo-browser.git
 cd quase-certo-browser
-git switch feat/first-browser
 npm install
 npm run dev
 ~~~
+
+No PowerShell do Windows, se o comando `npm` apresentar um erro de política de execução, use `npm.cmd install` e `npm.cmd run dev`.
 
 O comando `dev` compila e abre o aplicativo; por enquanto não há hot reload.
 
