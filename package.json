@@ -1,6 +1,6 @@
 {
   "name": "quase-certo-browser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Navegador experimental baseado no Chromium.",
   "main": "dist/main/main.js",
@@ -18,7 +18,9 @@
   },
   "dependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "lucide-react": "^0.468.0",
+    "react-icons": "^5.5.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

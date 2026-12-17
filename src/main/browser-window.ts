@@ -4,10 +4,11 @@ import { randomUUID } from "node:crypto";
 import { addressToUrl, isSearchEngine, isWebUrl } from "../shared/address";
 import type { BrowserState, SearchEngine, TabSnapshot } from "../shared/browser";
 import { readEngine, saveEngine } from "./settings";
+import { fetchFavicon } from "./favicon";
 
-const TOOLBAR_HEIGHT = 104;
+const TOOLBAR_HEIGHT = 90;
 const MAX_TABS = 30;
-type Tab = { id: string; title: string; url: string; loading: boolean; error: string | null; view: WebContentsView | null };
+type Tab = { id: string; title: string; favicon: string | null; faviconTask: AbortController | null; url: string; loading: boolean; error: string | null; view: WebContentsView | null };
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object";
 
@@ -59,7 +60,7 @@ export class BrowserController {
         const wc = t.view?.webContents;
         const history = wc && !wc.isDestroyed() && !wc.isCrashed() ? wc.navigationHistory : null;
         return {
-          id: t.id, title: t.title, url: t.url, loading: t.loading, error: t.error,
+          id: t.id, title: t.title, favicon: t.favicon, url: t.url, loading: t.loading, error: t.error,
           canGoBack: history?.canGoBack() ?? false,
           canGoForward: history?.canGoForward() ?? false
         };
@@ -92,7 +93,7 @@ export class BrowserController {
       this.sync();
       return;
     }
-    const tab: Tab = { id: randomUUID(), title: "Nova aba", url: "", loading: false, error: null, view: null };
+    const tab: Tab = { id: randomUUID(), title: "Nova aba", favicon: null, faviconTask: null, url: "", loading: false, error: null, view: null };
     this.tabs.push(tab);
     this.activeId = tab.id;
     this.message = null;
@@ -102,6 +103,8 @@ export class BrowserController {
   }
 
   private disposeView(tab: Tab): void {
+    tab.faviconTask?.abort();
+    tab.faviconTask = null;
     if (!tab.view) return;
     const view = tab.view;
     tab.view = null;
@@ -155,6 +158,10 @@ export class BrowserController {
       });
       return { action: "deny" };
     });
+    wc.on("did-start-navigation", (event) => {
+      if (!stillOpen() || !event.isMainFrame || event.isSameDocument) return;
+      tab.faviconTask?.abort(); tab.faviconTask = null; tab.favicon = null; this.sync();
+    });
     wc.on("did-start-loading", () => {
       if (!stillOpen()) return;
       tab.loading = true; tab.error = null; this.sync();
@@ -166,6 +173,19 @@ export class BrowserController {
     wc.on("did-navigate", update);
     wc.on("did-navigate-in-page", update);
     wc.on("page-title-updated", update);
+    wc.on("page-favicon-updated", (_event, icons) => {
+      if (!stillOpen()) return;
+      const page = wc.getURL();
+      tab.faviconTask?.abort();
+      const task = new AbortController();
+      tab.faviconTask = task;
+      const timeout = setTimeout(() => task.abort(), 4000);
+      void fetchFavicon(wc.session, page, icons, task.signal).then(icon => {
+        if (stillOpen() && tab.faviconTask === task && !task.signal.aborted && wc.getURL() === page) {
+          tab.favicon = icon; this.sync();
+        }
+      }).finally(() => { clearTimeout(timeout); if (tab.faviconTask === task) tab.faviconTask = null; });
+    });
     wc.on("did-fail-load", (_event, code, description, url, isMainFrame) => {
       if (!stillOpen() || !isMainFrame || code === -3) return;
       if (isWebUrl(url)) tab.url = url;
@@ -186,6 +206,7 @@ export class BrowserController {
   private navigate(tab: Tab, url: string): void {
     if (!isWebUrl(url)) return;
     tab.error = null;
+    tab.faviconTask?.abort(); tab.faviconTask = null; tab.favicon = null;
     tab.url = url;
     tab.title = new URL(url).hostname;
     tab.loading = true;

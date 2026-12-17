@@ -1,6 +1,6 @@
 # Quase Certo Browser
 
-Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.1.0**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
+Um navegador desktop experimental baseado em Chromium, feito para estudar programação e se divertir com amigos. Esta é a versão **0.1.1**: a primeira base funcional, não um substituto seguro e completo para seu navegador principal.
 
 ## Rodar localmente
 
@@ -21,7 +21,8 @@ O comando `dev` compila e abre o aplicativo; por enquanto não há hot reload.
 - Páginas HTTP(S) renderizadas com Chromium de verdade.
 - Barra de endereço, pesquisa, voltar, avançar, recarregar e interromper.
 - Múltiplas abas básicas (até 30), lazy loading da view e descarte ao fechar.
-- Página de nova aba com relógio e atalhos fixos.
+- Página de nova aba com relógio, atalhos com ícones de marca e wallpaper personalizado (PNG, JPG ou WebP até 12 MB), armazenado somente no computador.
+- Favicons de abas quando o site disponibiliza uma imagem raster de mesma origem; ícone genérico de site como fallback.
 - Escolha do buscador na primeira utilização, salva localmente.
 - Interface original, mensagens de carregamento e falha.
 - Atalhos Ctrl/Cmd+T, W, L e R.
@@ -30,7 +31,7 @@ O comando `dev` compila e abre o aplicativo; por enquanto não há hot reload.
 
 - `src/main/`: processo principal do Electron; gerencia janela, abas e conteúdo web.
 - `src/main/preload.ts`: ponte IPC de escopo limitado entre a interface e o processo principal.
-- `src/renderer/`: interface local em React, TypeScript e CSS.
+- `src/renderer/`: interface local em React, TypeScript e CSS, com ícones Lucide e marcas dos atalhos via React Icons.
 - `src/shared/`: modelos e validação de endereços.
 - `tests/`: testes da interpretação de endereços e das regras de protocolos.
 
@@ -44,9 +45,9 @@ npm test
 npm run build
 ~~~
 
-Valide também manualmente: abrir um site, pesquisar, abrir e fechar abas, navegar para trás/à frente, redimensionar a janela, criar nova aba, testar um endereço inválido.
+Valide também manualmente: abrir um site, pesquisar, abrir e fechar abas, navegar para trás/à frente, redimensionar a janela, criar nova aba, testar um endereço inválido, importar/restaurar um wallpaper e reiniciar o navegador para verificar a persistência.
 
 ## Limitações e próximos passos
 
-Esta versão ainda não possui grupos de abas, modo anônimo, personalização de temas/atalhos/papel de parede, downloads, extensões, gestor de memória ou instaladores. Algumas aplicações web que dependem de permissões, pop-ups especiais ou autenticação podem não funcionar. Não use para senhas importantes, operações bancárias ou outras tarefas sensíveis. O instalador e a licença de código aberto serão definidos posteriormente.
+Esta versão ainda não possui grupos de abas, modo anônimo, personalização de temas/atalhos, downloads, extensões, gestor de memória ou instaladores. Algumas aplicações web que dependem de permissões, pop-ups especiais ou autenticação podem não funcionar. Não use para senhas importantes, operações bancárias ou outras tarefas sensíveis. O instalador e a licença de código aberto serão definidos posteriormente.
 Veja [ROADMAP.md](ROADMAP.md).

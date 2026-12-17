@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, session, type IpcMainInvokeEvent } from "electron";
 import { BrowserController } from "./browser-window";
+import { getWallpaper, chooseWallpaper, resetWallpaper } from "./wallpaper";
 
 let controller: BrowserController | null = null;
 app.enableSandbox();
@@ -26,6 +27,9 @@ app.whenReady().then(() => {
   web.setPermissionCheckHandler(() => false);
   web.on("will-download", (event) => event.preventDefault());
   ipcMain.handle("qc:get-state", (event) => trusted(event).snapshot());
+  ipcMain.handle("qc:get-wallpaper", (event) => { trusted(event); return getWallpaper(); });
+  ipcMain.handle("qc:choose-wallpaper", (event) => chooseWallpaper(trusted(event).window));
+  ipcMain.handle("qc:reset-wallpaper", (event) => { trusted(event); return resetWallpaper(); });
   ipcMain.handle("qc:action", (event, action: unknown) => trusted(event).handle(action));
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

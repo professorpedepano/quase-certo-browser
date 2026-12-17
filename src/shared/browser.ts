@@ -4,6 +4,7 @@ export type SearchEngine = typeof ENGINES[number];
 export interface TabSnapshot {
   id: string;
   title: string;
+  favicon: string | null;
   url: string;
   loading: boolean;
   error: string | null;
@@ -28,6 +29,9 @@ export type BrowserAction =
 
 export interface BrowserAPI {
   getState(): Promise<BrowserState>;
+  getWallpaper(): Promise<string | null>;
+  chooseWallpaper(): Promise<string | null>;
+  resetWallpaper(): Promise<void>;
   act(action: BrowserAction): Promise<void>;
   onState(callback: (state: BrowserState) => void): () => void;
   onFocusAddress(callback: () => void): () => void;

@@ -1,8 +1,9 @@
 # Roadmap
 
 - **0.1**: base de navegação, abas simples, tela inicial e motor Chromium.
+- **0.1.1**: interface compacta, ícones reais nos atalhos, favicons nas abas e wallpaper local.
 - **0.2**: comportamento de abas aprimorado e grupos de abas.
-- **0.3**: página inicial com configurações de atalhos, relógio e papel de parede.
+- **0.3**: página inicial com configurações de atalhos, relógio e opções avançadas de wallpaper.
 - **0.4**: temas e configuração de abas e botões.
 - **0.5**: modo anônimo com sessão separada e não persistente.
 - **0.6**: gerenciamento de memória, modos econômico/equilibrado/alto desempenho e meta aproximada de RAM.
